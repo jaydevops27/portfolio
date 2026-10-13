@@ -1,189 +1,201 @@
-gsap.registerPlugin(ScrollTrigger);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+if (hasGsap) gsap.registerPlugin(ScrollTrigger);
 
-// ─── CUSTOM CURSOR ─────────────────────────────────────────
-const cursor = document.getElementById('cursor');
+// ─── Nav: scrolled state, mobile menu, progress, active link ───
+const nav = document.getElementById('nav');
+const progress = document.getElementById('progress');
+const navLinks = document.getElementById('nav-links');
+const navToggle = document.getElementById('nav-toggle');
 
-if (window.matchMedia('(pointer: fine)').matches && cursor) {
-    document.addEventListener('mousemove', (e) => {
-        cursor.style.left = e.clientX + 'px';
-        cursor.style.top  = e.clientY + 'px';
-    });
+function onScroll() {
+    nav.classList.toggle('scrolled', window.scrollY > 30);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = 'scaleX(' + (max > 0 ? window.scrollY / max : 0) + ')';
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
 
-    const hoverEls = document.querySelectorAll(
-        '.project-row, .btn-primary, .btn-ghost, .nav-cta, .pr-icon, .exp-row'
-    );
-    hoverEls.forEach(el => {
-        el.addEventListener('mouseenter', () => cursor.classList.add('expanded'));
-        el.addEventListener('mouseleave', () => cursor.classList.remove('expanded'));
+navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open);
+});
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+}));
+
+const sectionLinks = [...navLinks.querySelectorAll('a[href^="#"]')];
+if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                sectionLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+            }
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sectionLinks.forEach(l => {
+        const t = document.querySelector(l.getAttribute('href'));
+        if (t) spy.observe(t);
     });
 }
 
-// ─── NAVBAR SCROLL STATE ───────────────────────────────────
-const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 40);
-}, { passive: true });
+// ─── Experience tabs ──────────────────────────────────────
+const tabs = [...document.querySelectorAll('.tab')];
+function selectTab(tab, focus) {
+    tabs.forEach(t => {
+        const on = t === tab;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        panel.hidden = !on;
+        if (on && hasGsap && !reduced) {
+            gsap.fromTo(panel.querySelectorAll('h3, li'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.05, ease: 'power2.out', clearProps: 'all' });
+        }
+    });
+    if (focus) tab.focus();
+}
+tabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectTab(t));
+    t.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); selectTab(tabs[(i + 1) % tabs.length], true); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); selectTab(tabs[(i - 1 + tabs.length) % tabs.length], true); }
+    });
+});
 
-// ─── TERMINAL TYPEWRITER ───────────────────────────────────
-(function initTerminal() {
-    const body = document.getElementById('terminal-body');
-    if (!body) return;
+// ─── Animations ───────────────────────────────────────────
+if (hasGsap && !reduced) {
+    document.documentElement.classList.add('js');
 
-    // Each entry: { type: 'cmd'|'out'|'blank', text, outputClass }
-    const sequence = [
-        { type: 'cmd',  text: 'kubectl get pods --all-namespaces' },
-        { type: 'out',  text: '✓  24/24 pods Running', cls: 't-success' },
-        { type: 'out',  text: 'Uptime: 99.98%  |  EKS cluster healthy', cls: 't-muted' },
-        { type: 'blank' },
-        { type: 'cmd',  text: 'terraform apply -auto-approve' },
-        { type: 'out',  text: '+ aws_vpc.main  + aws_eks_cluster.prod', cls: 't-info' },
-        { type: 'out',  text: 'Apply complete! 12 added, 0 destroyed.', cls: 't-success' },
-        { type: 'blank' },
-        { type: 'cmd',  text: 'git push origin main' },
-        { type: 'out',  text: '▶  GitLab CI/CD pipeline triggered', cls: 't-info' },
-        { type: 'out',  text: '✓  300+ microservices — all checks passed', cls: 't-success' },
-        { type: 'blank' },
-        { type: 'cmd',  text: 'splunk search "error" index=prod' },
-        { type: 'out',  text: '🤖 AI Triage: Root cause identified', cls: 't-success' },
-        { type: 'out',  text: 'MTTR reduced · Auto-remediation applied', cls: 't-muted' },
-    ];
+    // Hero intro
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+        .from('.eyebrow', { y: 20, opacity: 0, duration: 0.6 })
+        .from('.hero h1', { y: 40, opacity: 0, duration: 0.8 }, '-=0.3')
+        .from('.hero-sub', { y: 24, opacity: 0, duration: 0.6 }, '-=0.5')
+        .from('.hero-cta .btn', { y: 20, opacity: 0, duration: 0.5, stagger: 0.1 }, '-=0.4')
+        .from('.hero-links a', { opacity: 0, duration: 0.5, stagger: 0.1 }, '-=0.3')
+        .from('.ops', { x: 60, opacity: 0, duration: 0.9 }, 0.3)
+        .from('.ops-card', { y: 30, opacity: 0, duration: 0.6, stagger: 0.15 }, 0.7)
+        .from('.bar i', { scaleX: 0, duration: 1.4, ease: 'power2.out' }, 1.0);
 
-    let lineIdx = 0;
-    let charIdx = 0;
-    let currentLineEl = null;
-    let cmdSpan = null;
+    // Gentle float on hero panel cards
+    gsap.to('.ops-card', { y: -5, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: 0.4, from: 'start' }, delay: 2.4 });
 
-    function addLine(cls = '') {
-        const div = document.createElement('div');
-        div.className = 't-line' + (cls ? ' ' + cls : '');
-        body.appendChild(div);
-        return div;
+    // Hero background parallax
+    gsap.to('.hero-bg', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+    // Reveals: one trigger per element so nothing is left hidden
+    gsap.utils.toArray('[data-reveal]').forEach(el => {
+        gsap.to(el, {
+            opacity: 1, y: 0, duration: 0.7, ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 95%', once: true },
+        });
+    });
+
+    // Skills: each card fades in as it scrolls into view (left/right column offset only)
+    gsap.utils.toArray('.skill').forEach((el, i) => {
+        gsap.from(el, {
+            opacity: 0, y: 24, duration: 0.6, delay: (i % 2) * 0.1, ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 95%', once: true },
+        });
+    });
+
+    // Layout shifts after fonts/icons load would leave triggers stale
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+
+    // Count-up
+    document.querySelectorAll('[data-count]').forEach(el => {
+        const end = parseInt(el.dataset.count, 10);
+        const o = { v: 0 };
+        ScrollTrigger.create({
+            trigger: el, start: 'top 92%', once: true,
+            onEnter: () => gsap.to(o, { v: end, duration: 1.6, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(o.v); } }),
+        });
+    });
+
+    // Card tilt (mouse only)
+    if (window.matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll('.pcard').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - 0.5;
+                const y = (e.clientY - r.top) / r.height - 0.5;
+                gsap.to(card, { rotateY: x * 6, rotateX: -y * 6, transformPerspective: 800, duration: 0.4, ease: 'power2.out' });
+            });
+            card.addEventListener('mouseleave', () => gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.5 }));
+        });
+    }
+}
+
+// ─── DR failover diagram ──────────────────────────────────
+(function drDiagram() {
+    const svg = document.getElementById('dr');
+    if (!svg) return;
+
+    const stateEl = document.getElementById('dr-state');
+    const timerEl = document.getElementById('dr-timer');
+    const regA = document.getElementById('regA');
+    const regB = document.getElementById('regB');
+    const regAsub = document.getElementById('regAsub');
+    const regBsub = document.getElementById('regBsub');
+    const nodeS = document.getElementById('nodeS');
+    const pathA = document.getElementById('pathA');
+    const pathB = document.getElementById('pathB');
+
+    const setState = (text, kind) => {
+        stateEl.textContent = text;
+        stateEl.classList.toggle('bad', kind === 'bad');
+        stateEl.classList.toggle('work', kind === 'work');
+    };
+    const clock = { m: 0 };
+    const showClock = () => {
+        const s = Math.round(clock.m * 60);
+        timerEl.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    };
+
+    function steady() {
+        clock.m = 0; showClock();
+        setState('Steady state · Region A serving');
+        regA.classList.add('on'); regA.classList.remove('down');
+        regB.classList.remove('on');
+        nodeS.classList.remove('on');
+        regAsub.textContent = 'Primary · serving';
+        regBsub.textContent = 'DR · standby';
+        pathA.classList.remove('off'); pathB.classList.add('off');
+    }
+    function done() {
+        clock.m = 12; showClock();
+        setState('Failover complete · Region B serving');
+        regA.classList.remove('on'); regA.classList.add('down');
+        regB.classList.add('on');
+        nodeS.classList.remove('on');
+        regAsub.textContent = 'Outage';
+        regBsub.textContent = 'Now serving traffic';
+        pathA.classList.add('off'); pathB.classList.remove('off');
     }
 
-    function addCursor(parentEl) {
-        const c = document.createElement('span');
-        c.className = 't-cursor';
-        c.id = 'tcursor';
-        parentEl.appendChild(c);
-        return c;
-    }
+    steady();
+    if (reduced || !hasGsap) { done(); return; }
 
-    function removeCursor() {
-        const c = document.getElementById('tcursor');
-        if (c) c.remove();
-    }
+    const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1, onRepeat: steady });
+    tl.to({}, { duration: 2.2 })
+      .call(() => { regA.classList.remove('on'); regA.classList.add('down'); regAsub.textContent = 'Outage detected'; setState('Region A outage detected', 'bad'); })
+      .to({}, { duration: 1.2 })
+      .call(() => { nodeS.classList.add('on'); pathA.classList.add('off'); setState('SSM runbook shifting traffic…', 'work'); })
+      .to(clock, { m: 12, duration: 4.5, ease: 'none', onUpdate: showClock }, '<')
+      .call(() => {
+          regB.classList.add('on'); pathB.classList.remove('off');
+          regAsub.textContent = 'Outage'; regBsub.textContent = 'Now serving traffic';
+          setState('Failover complete · Region B serving');
+      })
+      .to({}, { duration: 3.2 });
 
-    function typeNextChar() {
-        const entry = sequence[lineIdx];
-        if (!entry) return; // all done
-
-        if (entry.type === 'blank') {
-            addLine();
-            lineIdx++;
-            charIdx = 0;
-            setTimeout(typeNextChar, 120);
-            return;
-        }
-
-        if (entry.type === 'out') {
-            if (charIdx === 0) {
-                removeCursor();
-                currentLineEl = addLine();
-                const span = document.createElement('span');
-                span.className = entry.cls || '';
-                currentLineEl.appendChild(span);
-                cmdSpan = span;
-            }
-            if (charIdx < entry.text.length) {
-                cmdSpan.textContent += entry.text[charIdx];
-                charIdx++;
-                setTimeout(typeNextChar, 18);
-            } else {
-                lineIdx++;
-                charIdx = 0;
-                setTimeout(typeNextChar, 200);
-            }
-            return;
-        }
-
-        // type: 'cmd'
-        if (charIdx === 0) {
-            removeCursor();
-            currentLineEl = addLine();
-            const prompt = document.createElement('span');
-            prompt.className = 't-prompt';
-            prompt.textContent = '$ ';
-            currentLineEl.appendChild(prompt);
-            cmdSpan = document.createElement('span');
-            cmdSpan.className = 't-cmd';
-            currentLineEl.appendChild(cmdSpan);
-            addCursor(currentLineEl);
-        }
-        if (charIdx < entry.text.length) {
-            cmdSpan.textContent += entry.text[charIdx];
-            charIdx++;
-            setTimeout(typeNextChar, 38);
-        } else {
-            removeCursor();
-            lineIdx++;
-            charIdx = 0;
-            setTimeout(typeNextChar, 350);
-        }
-    }
-
-    // Start after hero animation (2s delay)
-    setTimeout(typeNextChar, 2200);
+    ScrollTrigger.create({
+        trigger: svg, start: 'top 85%', end: 'bottom 10%',
+        onEnter: () => tl.play(), onEnterBack: () => tl.play(),
+        onLeave: () => tl.pause(), onLeaveBack: () => tl.pause(),
+    });
 })();
-
-// ─── GSAP HERO ENTRANCE ────────────────────────────────────
-const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-heroTl
-    .from('.navbar',             { y: -60, opacity: 0, duration: 0.9 })
-    .from('.availability-badge', { y: 20,  opacity: 0, duration: 0.7 }, '-=0.4')
-    .from('.title-line',         { y: 60,  opacity: 0, duration: 0.8, stagger: 0.1 }, '-=0.3')
-    .from('.hero-sub-row',       { y: 30,  opacity: 0, duration: 0.8 }, '-=0.3')
-    .from('.scroll-hint',        { opacity: 0, duration: 0.6 }, '-=0.2')
-    .from('.hero-deco',          { x: 30, opacity: 0, duration: 1, ease: 'power2.out' }, '<0.2');
-
-// ─── MARQUEE STRIPE ────────────────────────────────────────
-gsap.from('.marquee-wrap', {
-    scrollTrigger: { trigger: '.marquee-wrap', start: 'top 90%' },
-    opacity: 0, y: 20, duration: 0.6, ease: 'power2.out'
-});
-
-// ─── EXPERIENCE SECTION ────────────────────────────────────
-gsap.from('.experience-section .section-tag', {
-    scrollTrigger: { trigger: '.experience-section', start: 'top 85%' },
-    y: 20, opacity: 0, duration: 0.7, ease: 'power2.out'
-});
-
-gsap.from('.exp-row', {
-    scrollTrigger: { trigger: '.exp-list', start: 'top 82%' },
-    y: 40, opacity: 0, duration: 0.8, stagger: 0.18, ease: 'power3.out'
-});
-
-// ─── PROJECTS SECTION ──────────────────────────────────────
-gsap.from('.projects-section .section-tag', {
-    scrollTrigger: { trigger: '.projects-section', start: 'top 85%' },
-    y: 20, opacity: 0, duration: 0.7, ease: 'power2.out'
-});
-
-gsap.from('.project-row', {
-    scrollTrigger: { trigger: '.projects-list', start: 'top 82%' },
-    y: 50, opacity: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out'
-});
-
-// ─── CTA BAND REVEAL (y only — no opacity to avoid invisible stuck) ──────
-gsap.from('.cta-band', {
-    scrollTrigger: { trigger: '.cta-band', start: 'top 85%' },
-    y: 50, duration: 1, ease: 'power3.out'
-});
-
-// ─── PROJECT ROW — TITLE NUDGE ON HOVER ────────────────────
-document.querySelectorAll('.project-row').forEach(row => {
-    const title = row.querySelector('.pr-title');
-    if (!title) return;
-    row.addEventListener('mouseenter', () => gsap.to(title, { x: 8, duration: 0.3, ease: 'power2.out' }));
-    row.addEventListener('mouseleave', () => gsap.to(title, { x: 0, duration: 0.3, ease: 'power2.out' }));
-});
