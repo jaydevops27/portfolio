@@ -130,20 +130,16 @@ if (hasGsap && !reduced) {
     }
 }
 
-// ─── DR failover diagram ──────────────────────────────────
+// ─── DR failover diagram (wide + mobile versions share one timeline) ───
 (function drDiagram() {
-    const svg = document.getElementById('dr');
-    if (!svg) return;
+    const svgs = [...document.querySelectorAll('.dr-svg')];
+    if (!svgs.length) return;
 
     const stateEl = document.getElementById('dr-state');
     const timerEl = document.getElementById('dr-timer');
-    const regA = document.getElementById('regA');
-    const regB = document.getElementById('regB');
-    const regAsub = document.getElementById('regAsub');
-    const regBsub = document.getElementById('regBsub');
-    const nodeS = document.getElementById('nodeS');
-    const pathA = document.getElementById('pathA');
-    const pathB = document.getElementById('pathB');
+    const all = role => svgs.flatMap(s => [...s.querySelectorAll('[data-dr="' + role + '"]')]);
+    const cls = (role, c, on) => all(role).forEach(el => el.classList.toggle(c, on));
+    const txt = (role, t) => all(role).forEach(el => { el.textContent = t; });
 
     const setState = (text, kind) => {
         stateEl.textContent = text;
@@ -159,22 +155,26 @@ if (hasGsap && !reduced) {
     function steady() {
         clock.m = 0; showClock();
         setState('Steady state · Region A serving');
-        regA.classList.add('on'); regA.classList.remove('down');
-        regB.classList.remove('on');
-        nodeS.classList.remove('on');
-        regAsub.textContent = 'Primary · serving';
-        regBsub.textContent = 'DR · standby';
-        pathA.classList.remove('off'); pathB.classList.add('off');
+        cls('regA', 'on', true); cls('regA', 'down', false);
+        cls('regB', 'on', false); cls('nodeS', 'on', false);
+        txt('regAsub', 'Primary · serving'); txt('regBsub', 'DR · standby');
+        cls('pathA', 'off', false); cls('pathB', 'off', true);
+    }
+    function outage() {
+        cls('regA', 'on', false); cls('regA', 'down', true);
+        txt('regAsub', 'Outage detected'); setState('Region A outage detected', 'bad');
+    }
+    function shifting() {
+        cls('nodeS', 'on', true); cls('pathA', 'off', true);
+        setState('SSM runbook shifting traffic…', 'work');
     }
     function done() {
-        clock.m = 12; showClock();
+        clock.m = 25; showClock();
+        cls('regA', 'on', false); cls('regA', 'down', true);
+        cls('regB', 'on', true); cls('nodeS', 'on', false);
+        txt('regAsub', 'Outage'); txt('regBsub', 'Now serving traffic');
+        cls('pathA', 'off', true); cls('pathB', 'off', false);
         setState('Failover complete · Region B serving');
-        regA.classList.remove('on'); regA.classList.add('down');
-        regB.classList.add('on');
-        nodeS.classList.remove('on');
-        regAsub.textContent = 'Outage';
-        regBsub.textContent = 'Now serving traffic';
-        pathA.classList.add('off'); pathB.classList.remove('off');
     }
 
     steady();
@@ -182,20 +182,35 @@ if (hasGsap && !reduced) {
 
     const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1, onRepeat: steady });
     tl.to({}, { duration: 2.2 })
-      .call(() => { regA.classList.remove('on'); regA.classList.add('down'); regAsub.textContent = 'Outage detected'; setState('Region A outage detected', 'bad'); })
+      .call(outage)
       .to({}, { duration: 1.2 })
-      .call(() => { nodeS.classList.add('on'); pathA.classList.add('off'); setState('SSM runbook shifting traffic…', 'work'); })
-      .to(clock, { m: 12, duration: 4.5, ease: 'none', onUpdate: showClock }, '<')
-      .call(() => {
-          regB.classList.add('on'); pathB.classList.remove('off');
-          regAsub.textContent = 'Outage'; regBsub.textContent = 'Now serving traffic';
-          setState('Failover complete · Region B serving');
-      })
+      .call(shifting)
+      .to(clock, { m: 25, duration: 4.5, ease: 'none', onUpdate: showClock }, '<')
+      .call(done)
       .to({}, { duration: 3.2 });
 
     ScrollTrigger.create({
-        trigger: svg, start: 'top 85%', end: 'bottom 10%',
+        trigger: '.diagram-card', start: 'top 85%', end: 'bottom 10%',
         onEnter: () => tl.play(), onEnterBack: () => tl.play(),
         onLeave: () => tl.pause(), onLeaveBack: () => tl.pause(),
     });
+})();
+
+// ─── AI triage flow: walk through the steps ───────────────
+(function triageFlow() {
+    const steps = [...document.querySelectorAll('#flow .fstep')];
+    if (!steps.length) return;
+    const show = n => steps.forEach((s, i) => {
+        s.classList.toggle('active', i === n);
+        s.classList.toggle('done', i < n);
+    });
+    if (reduced) { show(steps.length - 1); return; }
+    let i = 0, timer = null;
+    const tick = () => { show(i); i = (i + 1) % (steps.length + 1); if (i === 0) setTimeout(() => show(-1), 900); };
+    const start = () => { if (!timer) { tick(); timer = setInterval(tick, 1300); } };
+    const stop = () => { clearInterval(timer); timer = null; };
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()), { threshold: 0.3 })
+            .observe(document.getElementById('flow'));
+    } else { show(steps.length - 1); }
 })();
