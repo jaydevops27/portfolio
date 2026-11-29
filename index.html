@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jay Patel | Senior Cloud DevOps & SRE Engineer</title>
-    <meta name="description" content="Jay Patel — Senior Cloud DevOps & SRE Engineer. Multi-region disaster recovery, Zero-Trust security, observability, and AI-driven incident triage on AWS and Azure.">
+    <title>Jay Patel | Senior DevOps & Site Reliability Engineer</title>
+    <meta name="description" content="Jay Patel, Senior DevOps & SRE engineer in Toronto. Multi-region disaster recovery, GitLab CI/CD for 300+ microservices, Kubernetes, Terraform and AI-driven incident triage on AWS and Azure.">
     <meta name="theme-color" content="#0E2B3D">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Jay Patel | Senior Cloud DevOps & SRE Engineer">
-    <meta property="og:description" content="Multi-region disaster recovery, Zero-Trust security, observability, and AI-driven incident triage on AWS and Azure.">
+    <meta property="og:title" content="Jay Patel | Senior DevOps & Site Reliability Engineer">
+    <meta property="og:description" content="Multi-region disaster recovery, CI/CD at scale, Kubernetes and AI-driven incident triage on AWS and Azure.">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assets/anim.css">
 </head>
 <body>
     <div class="progress" id="progress"></div>
@@ -24,11 +25,11 @@
         <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
         <nav class="nav-links" id="nav-links" aria-label="Primary">
             <a href="#about">About</a>
-            <a href="#work">Work</a>
+            <a href="#selected">Work</a>
             <a href="#experience">Experience</a>
             <a href="#skills">Skills</a>
             <a href="#contact">Contact</a>
-            <a href="assets/Jay_Patel_DevOps_Resume.pdf" class="nav-cta" target="_blank" rel="noopener">Resume</a>
+            <a href="assets/Jay_Patel_DevOps_SRE_Resume.pdf" class="nav-cta" target="_blank" rel="noopener">Resume</a>
         </nav>
     </header>
 
@@ -41,10 +42,10 @@
             <div class="hero-copy">
                 <p class="eyebrow"><span class="live"></span> Available for new opportunities · Toronto, ON</p>
                 <h1>Hi, I'm Jay Patel.<br><span class="hl">I keep large systems running</span> — and recover them fast.</h1>
-                <p class="hero-sub">Senior Cloud DevOps &amp; SRE Engineer with 9+ years building hybrid cloud (AWS/Azure) platforms: multi-region disaster recovery, Infrastructure as Code, Zero-Trust security, and AI-driven incident triage.</p>
+                <p class="hero-sub">Senior DevOps &amp; SRE engineer with 8+ years on AWS and Azure. I run the CI/CD templates behind 300+ microservices at T-Mobile, designed its multi-region failover, and built an AI agent that gets engineers to the root cause of an incident in minutes.</p>
                 <div class="hero-cta">
-                    <a href="#work" class="btn btn-orange">View my work <i class="fas fa-arrow-right"></i></a>
-                    <a href="assets/Jay_Patel_DevOps_Resume.pdf" class="btn btn-outline" target="_blank" rel="noopener"><i class="fas fa-file-arrow-down"></i> Download resume</a>
+                    <a href="#selected" class="btn btn-orange">View my work <i class="fas fa-arrow-right"></i></a>
+                    <a href="assets/Jay_Patel_DevOps_SRE_Resume.pdf" class="btn btn-outline" target="_blank" rel="noopener"><i class="fas fa-file-arrow-down"></i> Download resume</a>
                 </div>
                 <div class="hero-links">
                     <a href="https://www.linkedin.com/in/jaybpatel27/" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
@@ -56,23 +57,23 @@
                 <div class="ops-head"><span class="live"></span> Production · multi-region <em>live</em></div>
                 <div class="ops-card">
                     <div class="ops-ico"><i class="fas fa-shuffle"></i></div>
-                    <div class="ops-body"><span>Regional failover</span><strong>10–15 min</strong>
+                    <div class="ops-body"><span>Regional failover</span><strong>Under 30 min</strong>
                         <div class="bar"><i></i></div></div>
                 </div>
                 <div class="ops-card">
                     <div class="ops-ico"><i class="fas fa-cubes"></i></div>
-                    <div class="ops-body"><span>CI/CD standards across</span><strong>300+ microservices</strong></div>
+                    <div class="ops-body"><span>GitLab CI/CD templates for</span><strong>300+ microservices</strong></div>
                     <span class="pill ok">checks passed</span>
                 </div>
                 <div class="ops-card">
                     <div class="ops-ico"><i class="fas fa-robot"></i></div>
-                    <div class="ops-body"><span>AI triage agent · LLM + MCP</span><strong>Root cause found</strong></div>
+                    <div class="ops-body"><span>AI triage agent · LLM + MCP</span><strong>45+ min → under 5</strong></div>
                     <span class="pill warn">MTTR ↓</span>
                 </div>
                 <div class="ops-card">
-                    <div class="ops-ico"><i class="fas fa-shield-halved"></i></div>
-                    <div class="ops-body"><span>Azure AD → AWS IAM</span><strong>SAML 2.0 · SCIM · RBAC</strong></div>
-                    <span class="pill ok">enforced</span>
+                    <div class="ops-ico"><i class="fas fa-bell"></i></div>
+                    <div class="ops-body"><span>Weekly on-call · xMatters</span><strong>SLIs &amp; SLOs tracked</strong></div>
+                    <span class="pill ok">healthy</span>
                 </div>
             </aside>
         </div>
@@ -81,10 +82,22 @@
     <!-- STATS -->
     <section class="wrap stats-wrap">
         <div class="stats">
-            <div class="stat" data-reveal><b><span data-count="9">9</span>+</b><span>Years of experience</span></div>
-            <div class="stat" data-reveal><b><span data-count="300">300</span>+</b><span>Microservices standardized</span></div>
-            <div class="stat" data-reveal><b>10–15<small>min</small></b><span>Region failover time</span></div>
-            <div class="stat" data-reveal><b><span data-count="2">2</span></b><span>Clouds · AWS &amp; Azure</span></div>
+            <div class="stat" data-reveal><b><span data-count="8">8</span>+</b><span>Years in DevOps &amp; cloud</span></div>
+            <div class="stat" data-reveal><b><span data-count="300">300</span>+</b><span>Microservices on my CI/CD templates</span></div>
+            <div class="stat" data-reveal><b>&lt;30<small>min</small></b><span>Regional failover</span></div>
+            <div class="stat" data-reveal><b>&lt;5<small>min</small></b><span>First-pass incident triage (was 45+)</span></div>
+        </div>
+    </section>
+
+
+    <!-- SELECTED WORK INDEX -->
+    <section class="wrap selected" id="selected">
+        <p class="kicker">Selected work</p>
+        <div class="sel-grid">
+            <a class="sel" href="#work" data-reveal><i class="fas fa-shuffle"></i><b>Multi-region DR</b><span>Regional failover in under 30 min</span></a>
+            <a class="sel" href="#triage" data-reveal><i class="fas fa-robot"></i><b>AI incident triage</b><span>45+ min → under 5 min</span></a>
+            <a class="sel" href="#observability" data-reveal><i class="fas fa-chart-area"></i><b>Unified observability</b><span>13 Grafana dashboards, 5 drill-down levels</span></a>
+            <a class="sel" href="#identity" data-reveal><i class="fas fa-key"></i><b>Azure AD → AWS SSO</b><span>15-min tokens instead of DB passwords</span></a>
         </div>
     </section>
 
@@ -94,15 +107,16 @@
             <div data-reveal>
                 <p class="kicker">About me</p>
                 <h2>Platforms that other engineers can <span class="hl-o">trust</span></h2>
-                <p>I'm a Senior Cloud DevOps &amp; SRE engineer who architects high-scale hybrid cloud ecosystems and automated delivery frameworks. My specialty is <strong>Disaster Recovery</strong>, multi-region traffic routing, and Infrastructure as Code with Terraform and Ansible.</p>
-                <p>I've standardized CI/CD across <strong>300+ microservices</strong>, hardened identity with Zero-Trust and SAML/SCIM, built dashboards in Splunk, AppDynamics and Grafana, and engineered an AI triage platform (LLMs + MCP) that finds root causes across GitLab, Kubernetes and Splunk.</p>
+                <p>I've spent 8+ years building and running cloud infrastructure on AWS and Azure, most recently on a T-Mobile USA engagement through Infosys. My day-to-day is the stuff that keeps production boring: the <strong>GitLab CI/CD templates</strong> and Docker base images 300+ microservices ship through, <strong>Terraform</strong> for AWS and Azure, Kubernetes on EKS and AKS, and a seat on the weekly on-call rotation.</p>
+                <p>The two things I'm proudest of are the <strong>multi-region DR</strong> setup that moves traffic out of a failing region in under 30 minutes, and an <strong>AI triage tool</strong> (LLMs + MCP) that reads pod logs, deployed code and Splunk traces so engineers start an incident with a likely root cause instead of a blank search.</p>
+                <p>I also handle cloud identity and security: Azure AD federation into AWS for RDS and S3 access, and PacBot for vulnerability scanning.</p>
             </div>
             <div class="certs" data-reveal>
                 <p class="kicker">Certifications</p>
                 <div class="cert"><span class="cert-ico aws"><i class="fab fa-aws"></i></span><div><strong>AWS Certified Solutions Architect</strong><span>Associate</span></div></div>
                 <div class="cert"><span class="cert-ico cl"><i class="fas fa-certificate"></i></span><div><strong>Claude Certified Architect</strong><span>Foundations</span></div></div>
-                <div class="cert"><span class="cert-ico ed"><i class="fas fa-graduation-cap"></i></span><div><strong>Post-Grad Diploma, Cloud Computing</strong><span>Fleming College, Ontario · 2020</span></div></div>
-                <div class="cert"><span class="cert-ico ed"><i class="fas fa-graduation-cap"></i></span><div><strong>B.Tech, Information Technology</strong><span>Ganpat University, India · 2016</span></div></div>
+                <div class="cert"><span class="cert-ico ed"><i class="fas fa-graduation-cap"></i></span><div><strong>Post-Grad Diploma, Cloud Computing</strong><span>Fleming College, Ontario · May 2019 – Aug 2020</span></div></div>
+                <div class="cert"><span class="cert-ico ed"><i class="fas fa-graduation-cap"></i></span><div><strong>B.Tech, Information Technology</strong><span>Ganpat University, India · May 2012 – Aug 2016</span></div></div>
             </div>
         </div>
     </section>
@@ -113,7 +127,7 @@
             <div class="case-head" data-reveal>
                 <p class="kicker light">Featured case study</p>
                 <h2>Multi-region disaster recovery, <span class="hl-o">automated</span></h2>
-                <p class="case-sub">A high-availability DR framework for T-Mobile that fails an entire region over in 10–15 minutes. Watch it run:</p>
+                <p class="case-sub">The regional failover I designed for T-Mobile production traffic. When a region goes down, traffic moves to the standby region in under 30 minutes. Watch it run:</p>
             </div>
 
             <div class="diagram-card" data-reveal>
@@ -121,32 +135,134 @@
                     <span id="dr-state" class="dr-state">Steady state</span>
                     <span class="dr-clock"><i class="far fa-clock"></i> <span id="dr-timer">00:00</span></span>
                 </div>
-                <div class="diagram-scroll">
-                <svg id="dr" class="diagram" viewBox="0 0 960 420" role="img" aria-label="Animated diagram: traffic flows from users through Akamai, Cequence and Route 53 to Region A. When Region A fails, an AWS SSM runbook triggers and Route 53 shifts traffic to Region B.">
+                <div class="diagram-wrap">
+                <svg class="diagram dr-svg dr-wide" viewBox="0 0 960 420" role="img" aria-label="Animated diagram: traffic flows from users through Akamai, Cequence and Route 53 to Region A. When Region A fails, an AWS SSM runbook triggers and Route 53 shifts traffic to Region B.">
                     <g fill="none" stroke-width="2.5">
                         <path class="link" d="M120 210 H170"/>
                         <path class="link" d="M280 210 H320"/>
                         <path class="link" d="M430 210 H470"/>
-                        <path id="pathA" class="link flow" d="M580 210 C640 210 640 105 700 105"/>
-                        <path id="pathB" class="link flow off" d="M580 210 C640 210 640 315 700 315"/>
+                        <path data-dr="pathA" class="link flow" d="M580 210 C640 210 640 105 700 105"/>
+                        <path data-dr="pathB" class="link flow off" d="M580 210 C640 210 640 315 700 315"/>
                         <path class="link dashed" d="M525 235 V320"/>
                     </g>
                     <g class="node"><rect x="20" y="185" width="100" height="50" rx="10"/><text x="70" y="215">Users</text></g>
                     <g class="node"><rect x="170" y="185" width="110" height="50" rx="10"/><text x="225" y="215">Akamai</text></g>
                     <g class="node"><rect x="320" y="185" width="110" height="50" rx="10"/><text x="375" y="215">Cequence</text></g>
                     <g class="node"><rect x="470" y="185" width="110" height="50" rx="10"/><text x="525" y="215">Route 53</text></g>
-                    <g id="nodeS" class="node ssm"><rect x="450" y="320" width="150" height="54" rx="10"/><text x="525" y="344">AWS SSM</text><text x="525" y="362" class="sub">runbook + Python</text></g>
-                    <g id="regA" class="node region on"><rect x="700" y="50" width="230" height="110" rx="14"/><text x="815" y="97" class="rt">Region A</text><text x="815" y="124" class="sub" id="regAsub">Primary · serving</text></g>
-                    <g id="regB" class="node region"><rect x="700" y="260" width="230" height="110" rx="14"/><text x="815" y="307" class="rt">Region B</text><text x="815" y="334" class="sub" id="regBsub">DR · standby</text></g>
+                    <g data-dr="nodeS" class="node ssm"><rect x="450" y="320" width="150" height="54" rx="10"/><text x="525" y="344">AWS SSM</text><text x="525" y="362" class="sub">runbook + Python</text></g>
+                    <g data-dr="regA" class="node region on"><rect x="700" y="50" width="230" height="110" rx="14"/><text x="815" y="97" class="rt">Region A</text><text x="815" y="124" class="sub" data-dr="regAsub">Primary · serving</text></g>
+                    <g data-dr="regB" class="node region"><rect x="700" y="260" width="230" height="110" rx="14"/><text x="815" y="307" class="rt">Region B</text><text x="815" y="334" class="sub" data-dr="regBsub">DR · standby</text></g>
+                </svg>
+                <svg class="diagram dr-svg dr-tall" viewBox="0 0 360 500" role="img" aria-label="Animated diagram: traffic flows from users through Akamai, Cequence and Route 53 to Region A. When Region A fails, an AWS SSM runbook triggers and Route 53 shifts traffic to Region B.">
+                    <g fill="none" stroke-width="2.5">
+                        <path class="link" d="M130 64 V96"/>
+                        <path class="link" d="M130 140 V172"/>
+                        <path class="link" d="M130 216 V248"/>
+                        <path class="link dashed" d="M185 270 H215"/>
+                        <path data-dr="pathA" class="link flow" d="M130 292 C130 340 95 330 95 370"/>
+                        <path data-dr="pathB" class="link flow off" d="M130 292 C130 340 265 330 265 370"/>
+                    </g>
+                    <g class="node"><rect x="80" y="20" width="100" height="44" rx="10"/><text x="130" y="47">Users</text></g>
+                    <g class="node"><rect x="75" y="96" width="110" height="44" rx="10"/><text x="130" y="123">Akamai</text></g>
+                    <g class="node"><rect x="75" y="172" width="110" height="44" rx="10"/><text x="130" y="199">Cequence</text></g>
+                    <g class="node"><rect x="75" y="248" width="110" height="44" rx="10"/><text x="130" y="275">Route 53</text></g>
+                    <g data-dr="nodeS" class="node ssm"><rect x="215" y="244" width="130" height="52" rx="10"/><text x="280" y="267">AWS SSM</text><text x="280" y="284" class="sub">runbook + Python</text></g>
+                    <g data-dr="regA" class="node region on"><rect x="15" y="370" width="160" height="100" rx="14"/><text x="95" y="413" class="rt">Region A</text><text x="95" y="440" class="sub" data-dr="regAsub">Primary · serving</text></g>
+                    <g data-dr="regB" class="node region"><rect x="185" y="370" width="160" height="100" rx="14"/><text x="265" y="413" class="rt">Region B</text><text x="265" y="440" class="sub" data-dr="regBsub">DR · standby</text></g>
                 </svg>
                 </div>
             </div>
 
             <div class="case-cols">
-                <div class="case-col" data-reveal><span class="cc-num">01</span><h3>The problem</h3><p>A regional outage on a large, stateful platform can't be fixed by "just point DNS elsewhere" — complex state dependencies have to move in the right order.</p></div>
-                <div class="case-col" data-reveal><span class="cc-num">02</span><h3>What I built</h3><p>An orchestrated failover across Akamai, Cequence and Route 53, driven by AWS Systems Manager runbooks and Python automation that sequences the stateful pieces.</p></div>
-                <div class="case-col" data-reveal><span class="cc-num">03</span><h3>The result</h3><p>Regional failovers in <strong>10–15 minutes</strong> across multi-region environments — repeatable, scripted, and no longer dependent on tribal knowledge.</p></div>
+                <div class="case-col" data-reveal><span class="cc-num">01</span><h3>The problem</h3><p>On a large platform, a regional outage can't be fixed by just pointing DNS somewhere else. Services depend on each other, so they have to move in the right order.</p></div>
+                <div class="case-col" data-reveal><span class="cc-num">02</span><h3>What I built</h3><p>Failover across Akamai, Cequence and Route 53, driven by AWS Systems Manager runbooks and Python that move the dependent pieces in order.</p></div>
+                <div class="case-col" data-reveal><span class="cc-num">03</span><h3>The result</h3><p>Regional failover in <strong>under 30 minutes</strong>, end to end. Scripted and repeatable, so it no longer depends on one person remembering the steps.</p></div>
             </div>
+        </div>
+    </section>
+
+
+    <!-- AI TRIAGE -->
+    <section class="section" id="triage">
+        <div class="wrap">
+            <div class="sec-head" data-reveal>
+                <p class="kicker">Featured case study</p>
+                <h2>AI incident triage, <span class="hl-o">step by step</span></h2>
+                <p class="sec-sub">When an alert fires at 2am, most of the time goes into digging: which pod, which version, which upstream service. I built an LLM + MCP agent that does that digging first.</p>
+            </div>
+            <ol class="flow-steps" id="flow" data-reveal>
+                <li class="fstep"><span class="fs-ico"><i class="fas fa-bell"></i></span><b>Grafana alert fires</b><span>The agent picks up the alert and the affected service name.</span></li>
+                <li class="fstep"><span class="fs-ico"><i class="fas fa-dharmachakra"></i></span><b>Reads pod logs</b><span>Goes to Kubernetes and pulls the raw logs from the service's pods.</span></li>
+                <li class="fstep"><span class="fs-ico"><i class="fab fa-gitlab"></i></span><b>Finds the deployed code</b><span>Uses the running image tag to pull the exact code version from GitLab.</span></li>
+                <li class="fstep"><span class="fs-ico"><i class="fas fa-magnifying-glass-chart"></i></span><b>Digs deeper if needed</b><span>Splunk logs and Splunk Observability traces; Grafana for CPU and memory pressure.</span></li>
+                <li class="fstep"><span class="fs-ico"><i class="fas fa-diagram-project"></i></span><b>Maps the service flow</b><span>Draws how the services connect to show which one is really causing the failures.</span></li>
+                <li class="fstep"><span class="fs-ico"><i class="fas fa-flag-checkered"></i></span><b>Likely root cause</b><span>The on-call engineer starts with a lead instead of a blank search.</span></li>
+            </ol>
+            <div class="triage-result" data-reveal>
+                <div><b>45+ min</b><span>manual first-pass triage</span></div>
+                <i class="fas fa-arrow-right"></i>
+                <div><b class="o">under 5 min</b><span>with the agent</span></div>
+                <a href="projects/ai-triage/index.html" class="btn btn-orange">See the full project <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- OBSERVABILITY -->
+    <section class="section soft" id="observability">
+        <div class="wrap split">
+            <div data-reveal>
+                <p class="kicker">Featured case study</p>
+                <h2>One place to see <span class="hl-o">everything</span></h2>
+                <p class="sec-sub">Engineers were jumping between separate dashboards for Kubernetes, microservices and the CRM platform during incidents. I built a unified Grafana setup: 13 connected dashboards across 3 platforms, all starting from one home page.</p>
+                <ul class="checks">
+                    <li><b>Drill down instead of hunting.</b> Start at platform health and click through to a namespace, then a single pod, to find OOMKills, restart loops and resource pressure.</li>
+                    <li><b>Microservices in numbers.</b> 2xx success rate, 4xx and 5xx errors by endpoint, and P99 latency trends for every service.</li>
+                    <li><b>Security and SLAs on the same screen.</b> SLA tracking, credential compliance and vulnerability findings sit next to the health metrics.</li>
+                </ul>
+                <div class="mini-stats"><div><b>13</b><span>dashboards</span></div><div><b>3</b><span>platforms</span></div><div><b>5</b><span>drill-down levels</span></div></div>
+                <a class="btn btn-navy" href="projects/grafana-dashboards/index.html">Explore the dashboards <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="ladder" data-reveal aria-label="Dashboard drill-down levels">
+                <div class="ladder-head"><span class="live"></span> Kubernetes drill-down · 2 regions</div>
+                <div class="rung" style="--i:0"><span class="lvl">Home</span><b>Unified dashboard</b><em>All platforms at a glance</em></div>
+                <div class="rung" style="--i:1"><span class="lvl">L1</span><b>App &amp; infra health</b><em>SLAs, compliance, performance</em></div>
+                <div class="rung" style="--i:2"><span class="lvl">L2</span><b>Namespaces &amp; security</b><em>Colour-coded status per namespace</em></div>
+                <div class="rung" style="--i:3"><span class="lvl">L3</span><b>Namespace details</b><em>Deployments, resources, network</em></div>
+                <div class="rung hot" style="--i:4"><span class="lvl">L4</span><b>Pod details</b><em>Containers, events, OOMKills, restarts</em></div>
+                <div class="ladder-foot"><span><i class="fas fa-dharmachakra"></i> Kubernetes</span><span><i class="fas fa-cubes"></i> Microservices &amp; APIs</span><span><i class="fas fa-cloud"></i> CRM platform</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IDENTITY -->
+    <section class="section" id="identity">
+        <div class="wrap">
+            <div class="sec-head" data-reveal>
+                <p class="kicker">Featured case study</p>
+                <h2>Database access with <span class="hl-o">no shared passwords</span></h2>
+                <p class="sec-sub">Engineers needed access to RDS databases without anyone handing out static passwords. I federated Azure AD (Entra ID) with AWS IAM Identity Center, so access comes from a person's Azure AD identity and a token that expires in 15 minutes.</p>
+            </div>
+            <div class="idflow" data-reveal>
+                <div class="idstep"><span class="id-n">1</span><i class="fab fa-microsoft"></i><b>Azure AD (Entra ID)</b><span>Acts as the SAML 2.0 identity provider. Users sign in with the account they already have.</span></div>
+                <div class="idstep"><span class="id-n">2</span><i class="fas fa-users-gear"></i><b>SCIM provisioning</b><span>Users and groups sync to AWS IAM Identity Center automatically. No manual AWS accounts.</span></div>
+                <div class="idstep"><span class="id-n">3</span><i class="fas fa-hourglass-half"></i><b>15-minute token</b><span>A short-lived database auth token is generated from the SSO session, for a read-only or read-write role.</span></div>
+                <div class="idstep"><span class="id-n">4</span><i class="fas fa-database"></i><b>RDS over SSL</b><span>The token is the password. DBeaver or JDBC connects over TLS using the RDS CA bundle.</span></div>
+            </div>
+            <div class="id-bottom" data-reveal>
+                <pre class="term" aria-label="Example commands"><span class="c"># sign in through Azure AD</span>
+<span class="p">$</span> aws sso login --profile db-readonly
+<span class="c"># short-lived token, valid for 15 minutes</span>
+<span class="p">$</span> aws rds generate-db-auth-token \
+    --hostname &lt;db-host&gt; --port 5432 \
+    --username app_ro --profile db-readonly</pre>
+                <ul class="checks">
+                    <li><b>No static database passwords</b> to share, store or forget to rotate.</li>
+                    <li><b>Least privilege by default.</b> Read-only for analysts and on-call triage, read-write only when changes are needed.</li>
+                    <li><b>Joiners and leavers handled in one place.</b> Remove someone in Azure AD and their AWS access goes with it.</li>
+                </ul>
+            </div>
+            <div class="center-cta" data-reveal><a class="btn btn-navy" href="projects/azure-ad-aws-sso/index.html">Read the full guide <i class="fas fa-arrow-right"></i></a></div>
         </div>
     </section>
 
@@ -154,26 +270,26 @@
     <section class="section soft">
         <div class="wrap">
             <div class="sec-head" data-reveal>
-                <p class="kicker">More projects</p>
-                <h2>Tools I've <span class="hl-o">built</span></h2>
+                <p class="kicker">Live projects</p>
+                <h2>Try them <span class="hl-o">yourself</span></h2>
             </div>
             <div class="cards">
-                <a class="pcard" href="https://jaydevops27.github.io/ai-triage-tool./" target="_blank" rel="noopener" data-reveal>
-                    <div class="pcard-top"><i class="fas fa-robot"></i><span class="pcard-arrow"><i class="fas fa-arrow-up-right-from-square"></i></span></div>
+                <a class="pcard" href="projects/ai-triage/index.html" data-reveal>
+                    <div class="pcard-top"><i class="fas fa-robot"></i><span class="pcard-arrow"><i class="fas fa-arrow-right"></i></span></div>
                     <h3>Intelligent Triage Tool</h3>
-                    <p>AI-powered platform for triaging application issues and pipeline failures: analyzes Kubernetes pod logs, GitLab pipelines and Splunk traces, then generates actionable runbooks with Claude AI.</p>
+                    <p>Starts from a Grafana alert, reads Kubernetes pod logs, matches them to the exact code deployed from GitLab and checks Splunk traces, then suggests the likely root cause and next steps using Claude.</p>
                     <div class="tags"><span>AI</span><span>Kubernetes</span><span>GitLab CI/CD</span><span>Splunk</span></div>
                 </a>
-                <a class="pcard" href="https://jaydevops27.github.io/Azure-AD-AWS-SSO-Database-Access-Guide/" target="_blank" rel="noopener" data-reveal>
-                    <div class="pcard-top"><i class="fab fa-aws"></i><span class="pcard-arrow"><i class="fas fa-arrow-up-right-from-square"></i></span></div>
+                <a class="pcard" href="projects/azure-ad-aws-sso/index.html" data-reveal>
+                    <div class="pcard-top"><i class="fab fa-aws"></i><span class="pcard-arrow"><i class="fas fa-arrow-right"></i></span></div>
                     <h3>Azure AD → AWS SSO Database Access</h3>
-                    <p>A guide bridging Azure Active Directory with AWS Single Sign-On for secure, role-based database access across cloud platforms.</p>
+                    <p>A step-by-step guide to federating Azure AD (Entra ID) with AWS through SAML 2.0 and SCIM, with short-lived tokens for role-based RDS access.</p>
                     <div class="tags"><span>Azure AD</span><span>IAM</span><span>SAML/SCIM</span></div>
                 </a>
-                <a class="pcard" href="https://jaydevops27.github.io/grafana-unified-dashboard/" target="_blank" rel="noopener" data-reveal>
-                    <div class="pcard-top"><i class="fas fa-chart-area"></i><span class="pcard-arrow"><i class="fas fa-arrow-up-right-from-square"></i></span></div>
+                <a class="pcard" href="projects/grafana-dashboards/index.html" data-reveal>
+                    <div class="pcard-top"><i class="fas fa-chart-area"></i><span class="pcard-arrow"><i class="fas fa-arrow-right"></i></span></div>
                     <h3>Ops Grafana Dashboard Explorer</h3>
-                    <p>Unified observability platform aggregating critical infrastructure metrics and telemetry into a single interactive dashboard.</p>
+                    <p>One place for 13+ connected Grafana dashboards: Kubernetes drill-down from cluster to pod, P99 latency and golden signals for microservices, and API availability.</p>
                     <div class="tags"><span>Grafana</span><span>Observability</span></div>
                 </a>
             </div>
@@ -191,45 +307,47 @@
             <div class="exp" data-reveal>
                 <div class="tabs" role="tablist" aria-label="Employers">
                     <button class="tab active" role="tab" aria-selected="true" aria-controls="p0" id="t0"><span class="tab-dates">Jun 2022 — Present</span><strong>Infosys Canada</strong><span>Client: T-Mobile USA</span></button>
-                    <button class="tab" role="tab" aria-selected="false" aria-controls="p1" id="t1" tabindex="-1"><span class="tab-dates">Jan 2021 — May 2022</span><strong>Reliable IT Solution</strong><span>Canada</span></button>
+                    <button class="tab" role="tab" aria-selected="false" aria-controls="p1" id="t1" tabindex="-1"><span class="tab-dates">Jan 2021 — May 2022</span><strong>Reliable IT Solution</strong><span>Toronto</span></button>
                     <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2" tabindex="-1"><span class="tab-dates">Oct 2016 — Mar 2019</span><strong>Iteration Technology</strong><span>India</span></button>
                 </div>
 
                 <div class="panels">
                     <article class="panel active" role="tabpanel" id="p0" aria-labelledby="t0">
-                        <h3>Senior DevOps Engineer <span class="now">Current</span></h3>
+                        <h3>DevOps Engineer <span class="now">Current</span></h3>
                         <ul>
-                            <li><b>Strategic Reliability &amp; DR.</b> Architected a high-availability DR framework with Akamai, Cequence and Route 53, integrated with AWS SSM and Python automation to execute regional failovers in <em>10–15 minutes</em> while managing complex state dependencies.</li>
-                            <li><b>AI Incident Triage.</b> Engineered an AI-driven agent and GitLab-integrated tool using <em>LLMs and MCP</em> to automate root-cause analysis and pipeline debugging, with a live K8s dashboard for log triage across Splunk, Grafana and Kubernetes.</li>
-                            <li><b>Observability.</b> Built Splunk dashboards for applications (Grafana-style) and created dashboards in <em>AppDynamics</em> and <em>Splunk Observability Cloud</em> to give teams a clear view of service health.</li>
-                            <li><b>Zero-Trust Security.</b> Integrated Azure AD with AWS IAM via <em>SAML 2.0 and SCIM</em>, enforcing strict RBAC and IAM policies across RDS and S3 resources.</li>
-                            <li><b>Serverless.</b> Worked on AWS Lambda–based serverless workloads alongside containerized services on Docker and Kubernetes.</li>
-                            <li><b>CI/CD Standards.</b> Created enterprise-wide GitLab CI/CD templates and standardized Docker base images with JUnit and SonarQube quality gates across <em>300+ microservices</em>.</li>
-                            <li><b>Infrastructure as Code.</b> Designed hybrid AWS/Azure architectures; used Terraform modules and state management to turn legacy scripts into scalable IaC for VPCs, subnets and security groups.</li>
-                            <li><b>Security &amp; Governance.</b> Used PacBot to enforce enterprise security policies with automated vulnerability assessments and compliance governance.</li>
-                            <li><b>Testing &amp; Data.</b> Built automated API testing pipelines with Protractor and Newman; managed SQL/MongoDB environments, user roles and production-to-non-production data migrations.</li>
+                            <li>Designed regional failover for production traffic using Akamai, Cequence and Route 53, scripted in Python and run through AWS SSM. It takes <em>under 30 minutes</em> end to end.</li>
+                            <li>Built an AI incident triage tool using <em>LLMs and MCP</em>. From a Grafana alert it reads Kubernetes pod logs, pulls the exact deployed code from GitLab and checks Splunk traces, cutting first-pass triage from 45+ minutes to under 5.</li>
+                            <li>Wrote and maintain the GitLab CI/CD templates and Docker base images used by <em>300+ microservices</em>, with JUnit tests, SonarQube gates and GitLab Package Registry built in.</li>
+                            <li>Replaced legacy scripts with Terraform modules and remote state for VPCs, subnets, security groups and database environments on AWS and Azure, with a reviewed plan before every apply.</li>
+                            <li>Use Ansible for deployments and configuration, run HAProxy load balancing on EC2, and build small serverless pieces with Lambda, API Gateway and S3.</li>
+                            <li>Set up secure authentication to RDS and S3 by federating Azure AD with AWS IAM through <em>SAML 2.0 and SCIM</em>, and tightened RBAC and IAM policies.</li>
+                            <li>Use PacBot to scan cloud accounts for vulnerabilities and policy violations, and work with teams to fix them.</li>
+                            <li>Track services against SLIs and SLOs, take part in the weekly on-call rotation with xMatters, and keep Confluence runbooks and architecture diagrams up to date.</li>
+                            <li>Built dashboards in Splunk, AppDynamics and Splunk Observability Cloud, and added Newman and Protractor API tests to the deploy pipeline.</li>
                         </ul>
                     </article>
 
                     <article class="panel" role="tabpanel" id="p1" aria-labelledby="t1" hidden>
-                        <h3>Cloud &amp; Infrastructure Engineer</h3>
+                        <h3>DevOps Engineer</h3>
                         <ul>
-                            <li><b>Cloud Architecture.</b> Architected and supported AWS infrastructure across EC2, S3, RDS, IAM, VPC, ELB, CloudFront and Route 53.</li>
-                            <li><b>CI/CD &amp; Containers.</b> Managed GitHub and Jenkins pipelines; deployed containerized apps on Kubernetes, owning namespace configuration and service-account mapping.</li>
-                            <li><b>SCM Governance.</b> Designed branching, tagging and merging strategies across <em>11 environments</em>, including Production, Stage and Test.</li>
-                            <li><b>Data Platform.</b> Deployed highly available Kafka and Cassandra clusters; tuned MySQL performance through query indexing.</li>
-                            <li><b>Observability &amp; Security.</b> Built multistage Grafana dashboards for cluster-to-pod health; used GuardDuty and CloudTrail for continuous monitoring and remediation.</li>
-                            <li><b>Agile SRE.</b> Automated DevOps tasks with AWS CLI and health checks to keep systems reliable 24/7.</li>
+                            <li>Built and supported AWS environments on EC2, S3, RDS, VPC, ELB, CloudFront and Route 53, provisioned with Terraform and CloudFormation.</li>
+                            <li>Automated infrastructure and app deployments with Ansible, Terraform, Jenkins and GitHub Actions, and set up GitLab runners for teams moving to GitLab CI/CD.</li>
+                            <li>Ran containerized microservices on Kubernetes, handling namespaces, service accounts and IAM role mapping.</li>
+                            <li>Defined SLIs and SLOs for key services with alerting through PagerDuty and logs in Elasticsearch.</li>
+                            <li>Built Grafana dashboards for Kubernetes health from cluster to pod, and used GuardDuty and CloudTrail to catch and fix security findings.</li>
+                            <li>Tracked IAM access keys and service accounts so stale access got cleaned up, and managed SSL certificates and domains with Akamai and ACM.</li>
+                            <li>Deployed Kafka and Cassandra clusters for high availability, tuned MySQL, and ran releases across <em>11 environments</em> from Dev to Production.</li>
                         </ul>
                     </article>
 
                     <article class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
-                        <h3>AWS Cloud Solution Architect</h3>
+                        <h3>AWS Cloud Engineer</h3>
                         <ul>
-                            <li><b>Cloud Infrastructure.</b> Designed scalable, highly available AWS infrastructure with EC2, S3, RDS, IAM and load balancers; configured VPCs, subnets and security groups for failover and redundancy.</li>
-                            <li><b>Legacy-to-Cloud.</b> Led lift-and-shift migrations of WebLogic, Tomcat and Apache HTTP servers to AWS.</li>
-                            <li><b>Build Automation.</b> Built Maven/Ant scripts and Jenkins/Git pipelines for Dev, QA, UAT and Production.</li>
-                            <li><b>Linux &amp; Scripting.</b> Administered RedHat and CentOS environments; automated operations with Python and Bash; led production, dev and test environments.</li>
+                            <li>Built AWS environments for clients with EC2, S3, RDS, IAM, ELB, Auto Scaling and multi-AZ VPC networking, provisioned with CloudFormation.</li>
+                            <li>Set up CloudWatch metrics, alarms and log monitoring for client environments.</li>
+                            <li>Migrated WebLogic, Tomcat and Apache HTTP applications from on-prem to AWS, with WebLogic clusters for failover.</li>
+                            <li>Set up Maven/Ant builds and Jenkins pipelines with GitHub for Dev, QA, UAT and Production.</li>
+                            <li>Looked after Red Hat, CentOS and Windows servers, applied patches, automated daily ops with Python and Bash, and supported clients in production.</li>
                         </ul>
                     </article>
                 </div>
@@ -245,14 +363,14 @@
                 <h2>Technical <span class="hl-o">toolbox</span></h2>
             </div>
             <div class="skills">
-                <div class="skill"><h3><i class="fas fa-gears"></i> DevOps &amp; Platform</h3><div class="tags"><span>GitLab CI/CD</span><span>Jenkins</span><span>Maven</span><span>Gradle</span><span>Ansible</span><span>Terraform</span><span>Kubernetes (EKS/AKS)</span><span>Helm</span><span>Docker</span><span>SonarQube</span><span>Nexus</span><span>GitOps</span></div></div>
-                <div class="skill"><h3><i class="fas fa-cloud"></i> Cloud &amp; Compliance</h3><div class="tags"><span>AWS: EKS, Lambda, S3, RDS, VPC, IAM, Route 53, CloudFormation, Beanstalk</span><span>Azure</span><span>Akamai</span><span>Zero-Trust</span><span>SAML 2.0 / SCIM</span><span>PacBot</span></div></div>
-                <div class="skill"><h3><i class="fas fa-chart-line"></i> Observability</h3><div class="tags"><span>Splunk Enterprise</span><span>Splunk O11y</span><span>OpenTelemetry</span><span>Grafana</span><span>AppDynamics</span><span>Prometheus</span><span>Datadog</span></div></div>
-                <div class="skill"><h3><i class="fas fa-robot"></i> AI &amp; Automation</h3><div class="tags"><span>Agentic DevOps</span><span>LLM-driven triage</span><span>MCP</span><span>AIOps</span><span>Vector search (pgvector)</span><span>Generative AI</span><span>Python automation</span></div></div>
-                <div class="skill"><h3><i class="fas fa-code"></i> Languages &amp; Scripting</h3><div class="tags"><span>Python</span><span>Java/J2EE</span><span>JavaScript</span><span>Angular.js</span><span>Bash/Shell</span><span>PowerShell</span><span>Groovy</span><span>YAML</span><span>JSON</span></div></div>
-                <div class="skill"><h3><i class="fas fa-database"></i> Data &amp; Servers</h3><div class="tags"><span>Kafka</span><span>Cassandra</span><span>PostgreSQL</span><span>MongoDB</span><span>SQL Server</span><span>AWS SQS/SNS</span><span>Tomcat</span><span>Nginx</span><span>WebLogic</span></div></div>
-                <div class="skill"><h3><i class="fas fa-key"></i> Secrets &amp; Testing</h3><div class="tags"><span>Vault</span><span>NCLM</span><span>Newman</span><span>Protractor</span><span>JMeter</span><span>API testing</span><span>Vulnerability scanning</span></div></div>
-                <div class="skill"><h3><i class="fas fa-code-branch"></i> Version Control &amp; OS</h3><div class="tags"><span>GitHub</span><span>Bitbucket</span><span>SVN</span><span>Git</span><span>Linux (Red Hat, Alpine)</span><span>UNIX</span><span>Windows</span></div></div>
+                <div class="skill"><h3><i class="fab fa-aws"></i> Cloud</h3><div class="tags"><span>AWS: EKS, ECS, EC2, Lambda, API Gateway, S3, RDS, DynamoDB, VPC, Route 53, CloudFront, IAM, SSM, CloudFormation, CloudWatch</span><span>Azure: AD, AKS, App Service, Key Vault, Storage</span><span>Akamai</span><span>Cequence</span></div></div>
+                <div class="skill"><h3><i class="fas fa-gears"></i> CI/CD &amp; IaC</h3><div class="tags"><span>GitLab CI/CD</span><span>GitHub Actions</span><span>Jenkins</span><span>Terraform</span><span>Ansible</span><span>CloudFormation</span><span>Helm</span><span>GitOps</span><span>SonarQube</span><span>Nexus</span><span>Artifactory</span></div></div>
+                <div class="skill"><h3><i class="fas fa-dharmachakra"></i> Containers</h3><div class="tags"><span>Kubernetes (EKS, AKS)</span><span>Docker</span><span>Docker Compose</span><span>Helm</span></div></div>
+                <div class="skill"><h3><i class="fas fa-chart-line"></i> Observability &amp; Incident</h3><div class="tags"><span>Splunk Enterprise</span><span>Splunk Observability Cloud</span><span>OpenTelemetry</span><span>Grafana</span><span>Prometheus</span><span>Elasticsearch</span><span>AppDynamics</span><span>Datadog</span><span>PagerDuty</span><span>xMatters</span><span>SLIs / SLOs</span></div></div>
+                <div class="skill"><h3><i class="fas fa-shield-halved"></i> Security &amp; Identity</h3><div class="tags"><span>HashiCorp Vault</span><span>Azure Key Vault</span><span>NCLM</span><span>SAML 2.0 / SCIM</span><span>IAM / RBAC</span><span>PacBot</span><span>GuardDuty</span><span>CloudTrail</span></div></div>
+                <div class="skill"><h3><i class="fas fa-robot"></i> AI &amp; Automation</h3><div class="tags"><span>Generative AI</span><span>LLM agents</span><span>Model Context Protocol (MCP)</span><span>AIOps</span><span>pgvector</span></div></div>
+                <div class="skill"><h3><i class="fas fa-code"></i> Languages</h3><div class="tags"><span>Python</span><span>Bash</span><span>PowerShell</span><span>Groovy</span><span>Java</span></div></div>
+                <div class="skill"><h3><i class="fas fa-database"></i> Data, Servers &amp; Testing</h3><div class="tags"><span>Kafka</span><span>Cassandra</span><span>PostgreSQL</span><span>MongoDB</span><span>MySQL</span><span>SQL Server</span><span>HAProxy</span><span>Nginx</span><span>Tomcat</span><span>WebLogic</span><span>Linux (Red Hat, CentOS, Ubuntu)</span><span>Newman</span><span>JMeter</span></div></div>
             </div>
         </div>
     </section>
@@ -262,22 +380,24 @@
         <div class="wrap contact-inner" data-reveal>
             <p class="kicker light">Contact</p>
             <h2>Let's build something reliable together.</h2>
-            <p>Open to Senior DevOps, SRE and Cloud Platform roles. The fastest way to reach me is email or LinkedIn.</p>
+            <p>Open to senior DevOps, SRE and platform roles in Toronto or hybrid, full-time or contract. Email or LinkedIn is the fastest way to reach me.</p>
             <div class="hero-cta center">
                 <a href="mailto:jay212patel@gmail.com" class="btn btn-orange"><i class="fas fa-envelope"></i> Email me</a>
                 <a href="https://www.linkedin.com/in/jaybpatel27/" class="btn btn-outline" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
-                <a href="assets/Jay_Patel_DevOps_Resume.pdf" class="btn btn-outline" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i> Resume</a>
+                <a href="assets/Jay_Patel_DevOps_SRE_Resume.pdf" class="btn btn-outline" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i> Resume</a>
             </div>
         </div>
     </section>
     </main>
 
     <footer class="footer">
-        <div class="wrap"><span>© 2026 Jay Patel · Toronto, Canada</span><span><a href="https://www.linkedin.com/in/jaybpatel27/" target="_blank" rel="noopener">LinkedIn</a> · <a href="assets/Jay_Patel_DevOps_Resume.pdf" target="_blank" rel="noopener">Resume</a></span></div>
+        <div class="wrap"><span>© 2026 Jay Patel · Toronto, Canada</span><span><a href="https://www.linkedin.com/in/jaybpatel27/" target="_blank" rel="noopener">LinkedIn</a> · <a href="assets/Jay_Patel_DevOps_SRE_Resume.pdf" target="_blank" rel="noopener">Resume</a></span></div>
     </footer>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="script.js"></script>
+    <script>window.ANIM = {"type": ["#identity .term"], "sheen": [".triage-result"], "seq": [{"box": ".ladder", "items": ".rung", "cls": "lit-dark", "every": 800}, {"box": ".idflow", "items": ".idstep", "cls": "lit", "every": 1000}, {"box": ".case-cols", "items": ".case-col", "cls": "lit-dark", "every": 1200}]};</script>
+    <script src="assets/anim.js" defer></script>
 </body>
 </html>

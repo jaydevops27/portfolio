@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Incident Triage Tool | Jay Patel</title>
+<meta name="description" content="An LLM + MCP incident triage tool built by Jay Patel. It reads Kubernetes pod logs, the exact deployed code from GitLab and Splunk traces, cutting first-pass triage from 45+ minutes to under 5.">
+<meta name="theme-color" content="#0E2B3D">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0E2B3D;--navy-2:#14405C;--navy-3:#07151F;--orange:#F27405;--orange-d:#D95F00;--orange-l:#FF9A3C;--green:#34D27B;--soft:#F4F6F8;--line:#E1E7EC;--mute:#5d7480;--text:#1d2d38;--head:'Barlow',system-ui,sans-serif;--body:'Roboto',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--bar:56px}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 16px)}
+body{font-family:var(--body);color:var(--text);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{font-family:var(--head);color:var(--navy);line-height:1.12}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.kicker{font-family:var(--head);font-weight:700;font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;color:var(--orange-d);margin-bottom:12px}
+.kicker.light{color:var(--orange-l)}
+.hl{color:var(--orange)}
+
+/* bar */
+.jp-bar{position:sticky;top:0;z-index:100;height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,4vw,40px);background:var(--navy);color:#fff;font-family:var(--head);box-shadow:0 4px 18px rgba(14,43,61,.18)}
+.jp-back{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.jp-mark{width:32px;height:32px;border-radius:8px;background:var(--orange);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.jp-back em{font-style:normal;font-weight:500;font-size:.82rem;color:var(--orange-l);border-left:1px solid rgba(255,255,255,.25);padding-left:10px}
+.jp-links{display:flex;align-items:center;gap:22px;font-weight:600;font-size:.93rem}
+.jp-links a{color:#c3d2dc;white-space:nowrap;transition:color .2s}
+.jp-links a:hover,.jp-links a.on{color:#fff}
+.jp-links a.on{box-shadow:inset 0 -2px 0 var(--orange);padding-bottom:2px}
+.jp-cta{background:var(--orange);color:#fff!important;padding:8px 16px;border-radius:8px}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-3) 100%);color:#fff;padding:70px 0 120px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,#000,transparent)}
+.hero .wrap{position:relative}
+.hero h1{color:#fff;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;letter-spacing:-.02em;max-width:820px}
+.hero p.sub{margin-top:18px;color:#c3d2dc;font-size:1.1rem;max-width:720px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.hero-tags span{font-size:.8rem;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#dbe6ee}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(14,43,61,.14);margin-top:-70px;position:relative;z-index:2;overflow:hidden}
+.stat{padding:26px 24px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--head);font-size:2.5rem;font-weight:800;color:var(--navy);line-height:1}
+.stat span{font-size:.9rem;color:var(--mute)}
+
+.section{padding:90px 0}
+.section.soft{background:var(--soft)}
+.sec-head{margin-bottom:36px;max-width:760px}
+.sec-head h2{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800}
+.sec-head p{margin-top:12px;color:#3d505c;font-size:1.05rem}
+
+.cta{background:var(--navy);color:#fff;text-align:center;padding:70px 0}
+.cta h2{color:#fff;font-size:clamp(1.6rem,3vw,2.2rem)}
+.cta p{color:#c3d2dc;margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;padding:13px 24px;border-radius:10px;transition:transform .2s,background .2s}
+.btn-o{background:var(--orange);color:#fff}.btn-o:hover{background:var(--orange-d);transform:translateY(-2px)}
+.btn-l{border:2px solid rgba(255,255,255,.35);color:#fff}.btn-l:hover{background:#fff;color:var(--navy)}
+footer{padding:24px 0;font-size:.85rem;color:var(--mute);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+
+.hero-result{display:inline-flex;align-items:center;gap:14px;margin-top:26px;padding:12px 18px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.hero-result b{font-family:var(--head);font-size:1.6rem;font-weight:800;color:#fff;line-height:1}
+.hero-result b.o{color:var(--orange-l)}
+.hero-result i{color:var(--orange-l)}
+.hero-result span{display:block;font-size:.75rem;color:#9fb3c1;margin-top:2px}
+
+/* problem */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;transition:transform .25s,box-shadow .25s,border-color .25s}
+.pc:hover{transform:translateY(-5px);border-color:var(--orange);box-shadow:0 18px 40px rgba(14,43,61,.1)}
+.pc i{width:46px;height:46px;border-radius:12px;background:var(--navy);color:var(--orange-l);display:grid;place-items:center;font-size:1.1rem;margin-bottom:16px}
+.pc h3{font-size:1.25rem;margin-bottom:8px}
+.pc p{color:#3d505c;font-size:.96rem}
+
+/* flow */
+.flow{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;counter-reset:fs;position:relative}
+.flow::before{content:'';position:absolute;top:46px;left:6%;right:6%;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.fs{position:relative;z-index:1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 16px 20px;display:flex;flex-direction:column;gap:8px;counter-increment:fs;transition:border-color .35s,box-shadow .35s,transform .35s}
+.fs::after{content:counter(fs,decimal-leading-zero);position:absolute;top:14px;right:16px;font-family:var(--head);font-weight:800;font-size:.85rem;color:var(--line);transition:color .35s}
+.fs .ic{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:var(--soft);color:var(--navy);font-size:1.2rem;transition:background .35s,color .35s}
+.fs b{font-family:var(--head);font-size:1.05rem;color:var(--navy);line-height:1.25}
+.fs span:not(.ic){font-size:.88rem;color:var(--mute)}
+.fs.on{border-color:var(--orange);box-shadow:0 14px 34px rgba(242,116,5,.16);transform:translateY(-4px)}
+.fs.on .ic,.fs.done .ic{background:var(--orange);color:#fff}
+.fs.on::after,.fs.done::after{color:var(--orange)}
+
+/* architecture */
+.arch{background:var(--navy);border-radius:22px;padding:28px;color:#fff}
+.layer{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center;padding:14px 0}
+.layer + .layer{border-top:1px dashed rgba(255,255,255,.14)}
+.layer-name{font-family:var(--head);font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-l)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;min-width:0}
+.chip i{color:var(--orange-l);width:18px;text-align:center}
+.chip b{font-family:var(--head);font-size:.98rem;display:block;line-height:1.2}
+.chip span{font-size:.78rem;color:#9fb3c1}
+.chip.core{background:var(--orange);border-color:var(--orange);flex:1 1 100%;justify-content:center;padding:14px}
+.chip.core i,.chip.core span{color:#fff}
+.chip.core b{font-size:1.15rem}
+
+/* sign-in timeline */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.two > *{min-width:0}
+.tl{list-style:none;position:relative;padding-left:8px}
+.tl::before{content:'';position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.tl li{position:relative;display:grid;grid-template-columns:32px 1fr;gap:14px;padding:10px 0}
+.tl .n{width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--orange);color:var(--orange-d);font-family:var(--head);font-weight:800;font-size:.85rem;display:grid;place-items:center;position:relative;z-index:1}
+.tl li.ok .n{background:var(--orange);color:#fff}
+.tl b{font-family:var(--head);color:var(--navy);font-size:1.02rem;display:block}
+.tl span{font-size:.9rem;color:var(--mute)}
+.tl code,.mono{font-family:var(--mono);font-size:.82rem;background:var(--soft);padding:1px 6px;border-radius:5px;color:var(--navy)}
+.facts{display:grid;gap:14px}
+.fact{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;gap:16px;align-items:flex-start}
+.fact i{width:42px;height:42px;border-radius:11px;background:#fff1e4;color:var(--orange-d);display:grid;place-items:center;flex-shrink:0}
+.fact b{font-family:var(--head);color:var(--navy);font-size:1.05rem;display:block}
+.fact span{font-size:.92rem;color:#3d505c}
+
+/* api */
+.eps{display:grid;gap:10px;margin-bottom:20px}
+.ep{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.ep em{font-style:normal;font-family:var(--mono);font-weight:500;font-size:.75rem;padding:3px 8px;border-radius:6px;min-width:52px;text-align:center}
+.ep em.get{background:#e2f8ec;color:#11803f}.ep em.post{background:#fff1e4;color:var(--orange-d)}.ep em.auth{background:#e8eef3;color:var(--navy)}
+.ep code{font-family:var(--mono);font-size:.86rem;color:var(--navy);overflow-wrap:anywhere}
+.ep span{margin-left:auto;font-size:.84rem;color:var(--mute);text-align:right}
+.term{background:#0b2131;color:#dbe6ee;border-radius:16px;padding:20px 22px;font-family:var(--mono);font-size:.84rem;line-height:1.7;overflow-x:auto;white-space:pre;margin-bottom:14px;box-shadow:0 18px 40px rgba(14,43,61,.18)}
+.term .c{color:#6f8a9c}.term .k{color:var(--orange-l)}.term .s{color:#9be3b8}
+.term-label{font-family:var(--head);font-weight:700;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:4px 0 8px}
+
+/* pipeline */
+.pipe{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px}
+.stages{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stage{font-family:var(--head);font-weight:700;padding:10px 18px;border-radius:10px;background:var(--soft);color:var(--navy);border:1px solid var(--line)}
+.stage.bad{background:#fdecec;color:#c0392b;border-color:#f5c2c0}
+.stage.good{background:#e2f8ec;color:#11803f;border-color:#bfe9d1}
+.arr{color:var(--mute)}
+.or{font-size:.85rem;color:var(--mute)}
+.auto{margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr) 1.1fr;gap:14px}
+.astep{border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.astep small{font-family:var(--head);font-weight:800;color:var(--orange);font-size:.78rem;letter-spacing:.1em}
+.astep b{display:block;font-family:var(--head);color:var(--navy);font-size:1.05rem;margin:4px 0}
+.astep code{font-family:var(--mono);font-size:.8rem;color:var(--navy);background:var(--soft);padding:2px 6px;border-radius:5px}
+.astep p{font-size:.86rem;color:var(--mute);margin-top:6px}
+.notify{background:var(--navy);color:#fff;border-radius:14px;padding:18px}
+.notify small{font-family:var(--head);font-weight:800;color:var(--orange-l);font-size:.78rem;letter-spacing:.1em}
+.notify ul{list-style:none;margin-top:8px;display:grid;gap:8px}
+.notify li{display:flex;gap:10px;align-items:center;font-size:.92rem}
+.notify i{color:var(--orange-l);width:18px}
+
+/* clusters */
+.clus{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cl{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.cl h3{font-size:1.15rem;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cl h3 i{color:var(--orange)}
+.envs{display:flex;flex-wrap:wrap;gap:8px}
+.envs span{font-family:var(--mono);font-size:.8rem;padding:6px 10px;border-radius:8px;background:var(--soft);border:1px solid var(--line);color:var(--navy)}
+.cl p{margin-top:12px;font-size:.9rem;color:var(--mute)}
+.authline{grid-column:1/-1;display:flex;align-items:center;gap:14px;background:var(--navy);color:#fff;border-radius:16px;padding:18px 22px}
+.authline i{color:var(--orange-l);font-size:1.3rem}
+.authline span{color:#c3d2dc;font-size:.92rem}
+
+/* stack */
+.stack{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.sk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.sk h3{font-size:1.05rem;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sk h3 i{width:34px;height:34px;border-radius:9px;background:var(--navy);color:var(--orange-l);display:grid;place-items:center;font-size:.85rem}
+.sk ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.sk li{font-size:.82rem;padding:5px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--navy)}
+
+/* impact */
+.impact{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.im{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:26px}
+.im b{display:block;font-family:var(--head);font-size:2.6rem;font-weight:800;color:var(--orange-l);line-height:1}
+.im h3{color:#fff;font-size:1.15rem;margin:10px 0 6px}
+.im p{color:#c3d2dc;font-size:.94rem}
+.dark{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-3) 100%)}
+.dark .sec-head h2{color:#fff}.dark .sec-head p{color:#c3d2dc}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (max-width:1100px){.flow{grid-template-columns:repeat(3,1fr)}.flow::before{display:none}.stack{grid-template-columns:repeat(2,1fr)}.auto{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){
+  .stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .cards3,.impact{grid-template-columns:1fr}
+  .two,.clus{grid-template-columns:1fr;gap:28px}
+  .layer{grid-template-columns:1fr;gap:10px}
+}
+@media (max-width:880px){.jp-links a:not(.jp-cta){display:none}}
+@media (max-width:640px){
+  .flow,.stack,.auto{grid-template-columns:1fr}
+  .hero{padding:50px 0 110px}.section{padding:64px 0}
+  .stat{padding:20px 16px}.stat b{font-size:2rem}
+  .arch,.pipe{padding:20px}
+  .chip{flex:1 1 calc(50% - 5px);padding:10px 12px}.chip span{font-size:.72rem}
+  .ep{flex-wrap:wrap}.ep span{margin-left:0;text-align:left;width:100%}
+  .term{font-size:.76rem;padding:16px}
+  .hero-result{flex-wrap:wrap}
+}
+@media (max-width:420px){.jp-back em{display:none}}
+</style>
+<link rel="stylesheet" href="../../assets/anim.css">
+</head>
+<body>
+<div class="jp-bar"><a class="jp-back" href="../../index.html"><span class="jp-mark">JP</span><span>Jay Patel</span><em>← Portfolio</em></a><div class="jp-links" role="navigation" aria-label="Projects"><a href="../ai-triage/index.html" class="on" aria-current="page">AI triage</a><a href="../grafana-dashboards/index.html">Grafana dashboards</a><a href="../azure-ad-aws-sso/index.html">Azure AD → AWS SSO</a><a class="jp-cta" href="../../assets/Jay_Patel_DevOps_SRE_Resume.pdf" target="_blank" rel="noopener">Resume</a></div></div>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker light">AI + SRE project</p>
+    <h1>AI incident <span class="hl">triage tool</span></h1>
+    <p class="sub">When an alert fires, most of the on-call engineer's time goes into digging: which pod, which code version, which upstream service. I built a tool that does that digging first. It reads the pod logs, pulls the exact deployed code from GitLab, checks Splunk traces, and uses Claude to suggest the likely root cause and a runbook.</p>
+    <div class="hero-result"><div><b>45+ min</b><span>manual first-pass triage</span></div><i class="fas fa-arrow-right"></i><div><b class="o">under 5 min</b><span>with the tool</span></div></div>
+    <div class="hero-tags"><span>Claude AI</span><span>MCP</span><span>Kubernetes</span><span>GitLab CI/CD</span><span>Splunk Observability</span><span>Grafana</span><span>Entra ID SSO</span></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>&lt;5<small style="font-size:1rem"> min</small></b><span>first-pass triage (was 45+)</span></div>
+    <div class="stat"><b data-count="3">3</b><span>ways to use it: web, API, CLI</span></div>
+    <div class="stat"><b data-count="4">4</b><span>data sources: pods, GitLab, Splunk, traces</span></div>
+    <div class="stat"><b data-count="1">1</b><span>sign-in through Entra ID SSO</span></div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">Why I built it</p><h2>Triage was the <span class="hl">slow part</span></h2><p>Fixing an issue is often quick. Finding it is what takes the time.</p></div>
+    <div class="cards3">
+      <div class="pc"><i class="fas fa-bell"></i><h3>Too many alerts</h3><p>On-call engineers get a steady stream of alerts. Without a quick way to see the cause, the important one gets lost in the noise at 3am.</p></div>
+      <div class="pc"><i class="fas fa-shuffle"></i><h3>Too many tabs</h3><p>One incident meant switching kubectl contexts across clusters, opening Splunk, checking GitLab and searching Confluence. That alone took 45 minutes or more.</p></div>
+      <div class="pc"><i class="fas fa-book"></i><h3>Knowledge in people's heads</h3><p>Runbooks were spread across wikis and chat threads. The tool pulls together pod logs, pipeline jobs, traces and source code, and writes a runbook for the issue in front of you.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section soft">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">How it works</p><h2>From alert to likely cause, <span class="hl">step by step</span></h2></div>
+    <ol class="flow" id="flow">
+      <li class="fs"><span class="ic"><i class="fas fa-bell"></i></span><b>Grafana alert fires</b><span>The tool picks up the alert and the affected service name.</span></li>
+      <li class="fs"><span class="ic"><i class="fas fa-dharmachakra"></i></span><b>Reads pod logs</b><span>Goes to Kubernetes and pulls the raw logs from the service's pods.</span></li>
+      <li class="fs"><span class="ic"><i class="fab fa-gitlab"></i></span><b>Finds the deployed code</b><span>Uses the running image tag to pull that exact code version from GitLab.</span></li>
+      <li class="fs"><span class="ic"><i class="fas fa-magnifying-glass-chart"></i></span><b>Digs deeper if needed</b><span>Splunk logs, Splunk Observability traces, and Grafana for CPU and memory pressure.</span></li>
+      <li class="fs"><span class="ic"><i class="fas fa-diagram-project"></i></span><b>Maps the service flow</b><span>Shows how the services connect, to find which one is really causing the failures.</span></li>
+      <li class="fs"><span class="ic"><i class="fas fa-flag-checkered"></i></span><b>Root cause + runbook</b><span>Claude suggests the likely cause and the steps to fix it.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">Architecture</p><h2>How it all <span class="hl">connects</span></h2><p>Who uses it, how they reach it, and where the data comes from.</p></div>
+    <div class="arch">
+      <div class="layer"><div class="layer-name">Who uses it</div><div class="chips">
+        <div class="chip"><i class="fas fa-user-gear"></i><div><b>DevOps engineers</b><span>Infra &amp; ops</span></div></div>
+        <div class="chip"><i class="fas fa-heart-pulse"></i><div><b>SRE team</b><span>Reliability</span></div></div>
+        <div class="chip"><i class="fas fa-code"></i><div><b>Developers</b><span>App teams</span></div></div>
+        <div class="chip"><i class="fab fa-gitlab"></i><div><b>CI/CD pipelines</b><span>GitLab runners</span></div></div></div></div>
+      <div class="layer"><div class="layer-name">How they connect</div><div class="chips">
+        <div class="chip"><i class="fas fa-display"></i><div><b>Web UI</b><span>Chat interface</span></div></div>
+        <div class="chip"><i class="fas fa-plug"></i><div><b>REST API</b><span>/api/* endpoints</span></div></div>
+        <div class="chip"><i class="fas fa-terminal"></i><div><b>CLI / scripts</b><span>curl from pipelines</span></div></div></div></div>
+      <div class="layer"><div class="layer-name">Core</div><div class="chips">
+        <div class="chip core"><i class="fas fa-robot"></i><div><b>AI triage tool</b><span>Behind Microsoft Entra ID single sign-on</span></div></div></div></div>
+      <div class="layer"><div class="layer-name">What it analyses</div><div class="chips">
+        <div class="chip"><i class="fas fa-comments"></i><div><b>Pasted logs</b><span>Chat analysis</span></div></div>
+        <div class="chip"><i class="fas fa-dharmachakra"></i><div><b>Live pods</b><span>Pod logs</span></div></div>
+        <div class="chip"><i class="fas fa-route"></i><div><b>APM traces</b><span>Splunk Observability</span></div></div>
+        <div class="chip"><i class="fas fa-magnifying-glass"></i><div><b>Platform logs</b><span>Splunk</span></div></div></div></div>
+      <div class="layer"><div class="layer-name">Data &amp; AI</div><div class="chips">
+        <div class="chip"><i class="fas fa-brain"></i><div><b>Claude AI</b><span>Diagnosis &amp; runbooks</span></div></div>
+        <div class="chip"><i class="fas fa-server"></i><div><b>Kubernetes</b><span>Primary &amp; secondary clusters</span></div></div>
+        <div class="chip"><i class="fab fa-gitlab"></i><div><b>GitLab</b><span>Source code by image tag</span></div></div>
+        <div class="chip"><i class="fas fa-database"></i><div><b>Splunk MCP</b><span>Log store</span></div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section soft">
+  <div class="wrap two">
+    <div>
+      <p class="kicker">Sign-in</p>
+      <h2 style="font-size:clamp(1.7rem,3vw,2.3rem);font-weight:800">Secured with <span class="hl">Entra ID SSO</span></h2>
+      <p style="margin:12px 0 20px;color:#3d505c">Engineers sign in with their company account. There are no separate passwords to manage.</p>
+      <ol class="tl">
+        <li><span class="n">1</span><div><b>Open the tool</b><span>It checks for a valid session.</span></div></li>
+        <li><span class="n">2</span><div><b>No session? Redirect to sign-in</b><span>The browser goes to <code>/auth/login</code> and on to Entra ID.</span></div></li>
+        <li><span class="n">3</span><div><b>Sign in with Entra ID</b><span>Entra ID checks the user and returns an authorization code.</span></div></li>
+        <li><span class="n">4</span><div><b>Code exchanged for a token</b><span><code>/auth/callback</code> swaps the code for an access token and user info.</span></div></li>
+        <li><span class="n">5</span><div><b>2-hour session created</b><span>The session is saved and a cookie is set in the browser.</span></div></li>
+        <li class="ok"><span class="n"><i class="fas fa-check"></i></span><div><b>Signed in</b><span>Straight into the chat interface.</span></div></li>
+      </ol>
+    </div>
+    <div class="facts">
+      <div class="fact"><i class="fas fa-id-badge"></i><div><b>One identity</b><span>Access comes from the user's Entra ID account, so joiners and leavers are handled in one place.</span></div></div>
+      <div class="fact"><i class="fas fa-clock-rotate-left"></i><div><b>Rolling 2-hour sessions</b><span>Sessions expire on their own, and every request is checked against the session.</span></div></div>
+      <div class="fact"><i class="fas fa-key"></i><div><b>Bearer tokens for machines</b><span>Pipelines and other apps call the API with an Entra ID OAuth token, which is validated on every call.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap two">
+    <div>
+      <p class="kicker">REST API</p>
+      <h2 style="font-size:clamp(1.7rem,3vw,2.3rem);font-weight:800">Use it from <span class="hl">any app</span></h2>
+      <p style="margin:12px 0 20px;color:#3d505c">Other tools can send logs to the triage API and get a diagnosis back. Every conversation is saved to PostgreSQL so it can be looked up later.</p>
+      <div class="eps">
+        <div class="ep"><em class="get">GET</em><code>/api/health</code><span>Health check</span></div>
+        <div class="ep"><em class="post">POST</em><code>/api/analyze</code><span>Send logs, get diagnosis</span></div>
+        <div class="ep"><em class="get">GET</em><code>/api/conversations</code><span>History</span></div>
+        <div class="ep"><em class="get">GET</em><code>/api/conversations/{id}</code><span>One conversation</span></div>
+        <div class="ep"><em class="auth">AUTH</em><code>/auth/login → /auth/callback</code><span>Entra ID sign-in</span></div>
+      </div>
+    </div>
+    <div>
+      <p class="term-label">Sample request</p>
+<pre class="term"><span class="k">POST</span> /api/analyze
+Authorization: Bearer &lt;entra_token&gt;
+Content-Type: application/json
+
+{
+  <span class="s">"logs"</span>: <span class="s">"OOMKilled: container exceeded memory limit"</span>,
+  <span class="s">"context"</span>: {
+    <span class="s">"cluster"</span>: <span class="s">"cluster-stg"</span>,
+    <span class="s">"namespace"</span>: <span class="s">"team-a-dev"</span>,
+    <span class="s">"pod"</span>: <span class="s">"api-server-7d9f"</span>
+  }
+}</pre>
+      <p class="term-label">Sample response</p>
+<pre class="term">{
+  <span class="s">"analysis"</span>: <span class="s">"Pod restarted after running out of memory"</span>,
+  <span class="s">"runbook"</span>: <span class="s">"1. Check memory limits\n2. ..."</span>,
+  <span class="s">"severity"</span>: <span class="s">"high"</span>,
+  <span class="s">"conversation_id"</span>: <span class="s">"conv_abc123"</span>
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section class="section soft">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">CI/CD integration</p><h2>Failed pipeline? <span class="hl">Triage starts on its own</span></h2><p>When a GitLab deploy fails, the pipeline collects the logs, sends them for analysis and posts the diagnosis where the team will see it.</p></div>
+    <div class="pipe">
+      <div class="stages"><span class="stage">Build</span><i class="fas fa-arrow-right arr"></i><span class="stage">Test</span><i class="fas fa-arrow-right arr"></i><span class="stage">Deploy</span><i class="fas fa-arrow-right arr"></i><span class="stage good"><i class="fas fa-check"></i> Success</span><span class="or">or</span><span class="stage bad"><i class="fas fa-xmark"></i> Failure → auto-triage</span></div>
+      <div class="auto">
+        <div class="astep"><small>STEP 1</small><b>Collect pod logs</b><code>kubectl logs</code><p>Sets the cluster context and grabs the failing pod's logs.</p></div>
+        <div class="astep"><small>STEP 2</small><b>Send for analysis</b><code>POST /api/analyze</code><p>Authenticated with an Entra ID bearer token.</p></div>
+        <div class="astep"><small>STEP 3</small><b>Claude diagnoses it</b><code>diagnosis + runbook</code><p>Likely cause, severity and the steps to fix it.</p></div>
+        <div class="notify"><small>THE TEAM GETS</small><ul><li><i class="fab fa-slack"></i>A Slack post with the runbook</li><li><i class="fas fa-ticket"></i>A Jira ticket</li><li><i class="fas fa-envelope"></i>An email alert</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">Multi-cluster access</p><h2>One sign-in, <span class="hl">every cluster</span></h2><p>Engineers pick a cluster and namespace in the tool instead of juggling kubectl contexts. Access is scoped per team with namespace-level RBAC.</p></div>
+    <div class="clus">
+      <div class="cl"><h3><i class="fas fa-server"></i> Primary clusters</h3><div class="envs"><span>STG</span><span>PLB</span><span>QAT</span></div><p>Application namespaces grouped by team, each with dev, QA and pre-prod environments.</p></div>
+      <div class="cl"><h3><i class="fas fa-layer-group"></i> Secondary clusters (infra layer)</h3><div class="envs"><span>DEV</span><span>STG</span></div><p>Infrastructure namespaces with their own SSO-backed access.</p></div>
+      <div class="authline"><i class="fas fa-shield-halved"></i><div><b style="font-family:var(--head)">Central authentication layer</b><br><span>Microsoft Entra ID decides who can see which cluster and namespace.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section soft">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">Tech stack</p><h2>What it's <span class="hl">built with</span></h2></div>
+    <div class="stack">
+      <div class="sk"><h3><i class="fas fa-brain"></i> AI &amp; analysis</h3><ul><li>Claude AI</li><li>MCP</li><li>Splunk Observability</li><li>APM traces</li></ul></div>
+      <div class="sk"><h3><i class="fas fa-dharmachakra"></i> Infrastructure</h3><ul><li>Kubernetes</li><li>kubectl</li><li>Docker</li><li>GitLab CI/CD</li></ul></div>
+      <div class="sk"><h3><i class="fas fa-server"></i> Backend &amp; API</h3><ul><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Redis</li><li>OAuth2 / JWT</li></ul></div>
+      <div class="sk"><h3><i class="fas fa-display"></i> Auth &amp; frontend</h3><ul><li>Microsoft Entra ID</li><li>Next.js</li><li>TypeScript</li><li>Tailwind CSS</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="section dark">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker light">Impact</p><h2>What changed for the team</h2></div>
+    <div class="impact">
+      <div class="im"><b>&lt;5 min</b><h3>First-pass triage</h3><p>Down from 45+ minutes of switching between clusters, Splunk, GitLab and wikis.</p></div>
+      <div class="im"><b data-count="40" data-prefix="~" data-suffix=" min">~40 min</b><h3>Saved per incident</h3><p>Engineers start with a likely cause and a runbook instead of a blank search.</p></div>
+      <div class="im"><b>+ runbook</b><h3>With every diagnosis</h3><p>Fix steps are written for the actual issue, not copied from an old wiki page.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Want to talk about AI in operations?</h2>
+    <p>I'm open to senior DevOps, SRE and platform roles in Toronto or hybrid.</p>
+    <div class="btns">
+      <a class="btn btn-o" href="mailto:jay212patel@gmail.com"><i class="fas fa-envelope"></i> Email me</a>
+      <a class="btn btn-l" href="https://www.linkedin.com/in/jaybpatel27/" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+      <a class="btn btn-l" href="../../index.html"><i class="fas fa-arrow-left"></i> Back to portfolio</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>© 2026 Jay Patel · Toronto, Canada</span><span><a href="../../index.html">Portfolio</a> · <a href="../../assets/Jay_Patel_DevOps_SRE_Resume.pdf" target="_blank" rel="noopener">Resume</a></span></div></footer>
+
+<script>
+(function () {
+  const steps = [...document.querySelectorAll('#flow .fs')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = n => steps.forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('done', i < n); });
+  if (reduced || !('IntersectionObserver' in window)) { show(steps.length - 1); return; }
+  let i = 0, t = null;
+  const tick = () => { show(i); i = (i + 1) % (steps.length + 1); if (i === 0) setTimeout(() => show(-1), 900); };
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !t) { tick(); t = setInterval(tick, 1300); }
+    else if (!e.isIntersecting) { clearInterval(t); t = null; }
+  }), { threshold: 0.3 }).observe(document.getElementById('flow'));
+})();
+</script>
+<script>window.ANIM = {"reveal": [[".hero .kicker", "up"], [".hero h1", "up"], [".hero p.sub", "up"], [".hero-result", "zoom"], [".hero-tags span", "up"], [".stat", "up"], [".sec-head", "up"], [".pc", "up"], [".flow", "up"], [".layer", "left"], [".chip", "zoom"], [".tl li", "left"], [".fact", "up"], [".ep", "up"], [".term", "zoom"], [".term-label", "up"], [".pipe", "up"], [".astep", "up"], [".notify", "zoom"], [".cl", "up"], [".authline", "up"], [".sk", "up"], [".im", "up"], [".cta h2", "up"], [".cta p", "up"], [".btns", "up"]], "glow": [".hero"], "float": [".hero-result"], "sheen": [".chip.core", ".notify"], "pulse": [".tl li.ok .n"], "type": [".term"], "seq": [{"box": ".arch", "items": ".layer", "cls": "lit-dark", "every": 900}, {"box": ".stages", "items": ".stage", "every": 800}, {"box": ".auto", "items": ".astep, .notify", "every": 1000}, {"box": ".tl", "items": ".n", "every": 700}, {"box": ".eps", "items": ".ep", "every": 800}]};</script>
+<script src="../../assets/anim.js" defer></script>
+</body>
+</html>

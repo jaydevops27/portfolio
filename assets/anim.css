@@ -1,0 +1,42 @@
+/* Shared scroll + motion effects for project pages */
+:where(.anim) [data-a] { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .75s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); will-change: opacity, transform; }
+:where(.anim) [data-a="left"] { transform: translateX(-28px); }
+:where(.anim) [data-a="right"] { transform: translateX(28px); }
+:where(.anim) [data-a="zoom"] { transform: scale(.94); }
+:where(.anim) [data-a]:where(.in) { opacity: 1; transform: none; }
+
+/* hero: drifting glow + grid */
+.hero, .jp-hero { isolation: isolate; }
+.anim-glow { position: absolute; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(242,116,5,.30), transparent 65%); filter: blur(10px); top: -160px; right: -120px; z-index: -1; pointer-events: none; animation: glowDrift 14s ease-in-out infinite alternate; }
+.anim-glow.two { width: 380px; height: 380px; left: -140px; right: auto; top: 40%; background: radial-gradient(circle, rgba(52,150,210,.22), transparent 65%); animation-duration: 18s; animation-direction: alternate-reverse; }
+@keyframes glowDrift { from { transform: translate(0,0) scale(1); } to { transform: translate(-60px,40px) scale(1.12); } }
+.hero::before { animation: gridMove 30s linear infinite; }
+@keyframes gridMove { to { background-position: 44px 44px, 44px 44px; } }
+
+/* subtle float for highlight badges */
+.anim-float { animation: floaty 5s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* pulsing live dot */
+.anim-pulse { position: relative; }
+.anim-pulse::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--orange, #F27405); opacity: 0; animation: ring 2.4s ease-out infinite; }
+@keyframes ring { 0% { opacity: .7; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.25); } }
+
+/* shimmer sweep on key cards */
+.anim-sheen { position: relative; overflow: hidden; }
+.anim-sheen::before { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent); transform: skewX(-18deg); animation: sheen 5.5s ease-in-out infinite; pointer-events: none; }
+@keyframes sheen { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+
+/* sequential "lit" state used by flows, pipelines, layers */
+.lit { border-color: var(--orange, #F27405) !important; box-shadow: 0 0 0 3px rgba(242,116,5,.14), 0 12px 28px rgba(242,116,5,.14) !important; }
+.lit-dark { border-color: var(--orange-l, #FF9A3C) !important; background: rgba(242,116,5,.16) !important; }
+
+/* typing cursor for terminals */
+.typing::after { content: '▋'; color: var(--orange-l, #FF9A3C); animation: blink 1s steps(1) infinite; margin-left: 2px; }
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.anim) [data-a] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .anim-glow, .anim-float, .hero::before, .anim-pulse::after, .anim-sheen::before { animation: none !important; }
+  .typing::after { display: none; }
+}
